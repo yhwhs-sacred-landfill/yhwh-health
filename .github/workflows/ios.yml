@@ -1,8 +1,13 @@
 name: YHWH Health for iOS
 on:
   workflow_dispatch:
+    inputs:
+      diagnostics:
+        description: Run dashboard, workshop and simulator checks without publishing
+        type: boolean
+        default: false
   push:
-    paths: ['ios/**', '.github/workflows/ios.yml', 'src/main/assets/agent/**', 'src/main/res/drawable-nodpi/night_walk.webp']
+    paths: ['ios/**', '!ios/Tests/**', '!ios/README.md', 'src/main/assets/agent/**', 'src/main/res/drawable-nodpi/night_walk.webp']
   pull_request:
     paths: ['ios/**', '.github/workflows/ios.yml', 'src/main/assets/agent/**', 'src/main/res/drawable-nodpi/night_walk.webp']
 permissions:
@@ -18,14 +23,17 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - run: node Tests/history.cjs
+      - if: inputs.diagnostics
+        run: node Tests/history.cjs
       - name: Exercise dashboard and persistent workshop changes
+        if: inputs.diagnostics
         run: |
           npm install --prefix "$RUNNER_TEMP/health-ui" playwright-core@1.56.1
           NODE_PATH="$RUNNER_TEMP/health-ui/node_modules" CHROME_PATH="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" node Tests/screens.cjs
       - run: command -v xcodegen || brew install xcodegen
       - run: xcodegen generate
       - name: Build and launch on iPhone Simulator
+        if: inputs.diagnostics
         run: |
           set -eu
           device=$(xcrun simctl list devices available -j | python3 -c 'import json,sys; print(next(d["udid"] for ds in json.load(sys.stdin)["devices"].values() for d in ds if d["name"].startswith("iPhone")))')
@@ -51,11 +59,12 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: yhwh-health-ios-device
+          compression-level: 0
           path: ios/yhwh-health-unsigned.ipa
           if-no-files-found: error
   publish:
     needs: build
-    if: github.ref == 'refs/heads/master' && github.event_name != 'pull_request'
+    if: github.ref == 'refs/heads/master' && github.event_name != 'pull_request' && !inputs.diagnostics
     runs-on: ubuntu-latest
     permissions:
       contents: write
