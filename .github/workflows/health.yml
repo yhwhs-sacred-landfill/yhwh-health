@@ -41,6 +41,9 @@ jobs:
           java-version: '21'
           cache: gradle
       - name: Build and verify Android 8+ APK
+        # The hosted worker builds once. Avoid spending the short run optimizing Gradle itself.
+        env:
+          JAVA_TOOL_OPTIONS: -XX:TieredStopAtLevel=1
         run: |
           set -eu
           if [ ! -f "$ANDROID_HOME/platforms/android-36/android.jar" ]; then
