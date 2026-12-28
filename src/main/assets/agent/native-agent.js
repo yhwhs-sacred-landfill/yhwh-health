@@ -2,7 +2,7 @@
   'use strict';
   const host = window.SettingsHost;
 
-  const targets=['agent','tools','walk','diet','sleep','title','settings','history'];
+  const targets=['agent','tools','walk','sleep','title','settings','history'];
   const isColor=c=>typeof c==='string'&&/^#[0-9a-f]{6}$/i.test(c);
   const valid=(k,v)=>{
     switch(k){
@@ -54,17 +54,35 @@
     status.textContent=Object.keys(values).length?'Display settings saved and checked. Tap Done to view them.':'';
     return true;
   }
+  // Keep older device backups and Undo versions usable without advertising
+  // retired actions to new tools. Ordinary cards and their values survive.
+  function upgrade(tool){
+    const o=tool?.options;
+    if(o?.startTab==='DIET')o.startTab='WALK';
+    if(['WDS','WSD','DWS','DSW','SWD','SDW'].includes(o?.tabs))o.tabs=o.tabs.replace('D','');
+    if(Array.isArray(o?.ui)&&o.ui.some(r=>r?.target==='diet')){
+      o.ui=o.ui.filter(r=>r?.target!=='diet');
+      if(!o.ui.length)delete o.ui;
+      if(!Object.keys(o).length&&!tool.blocks?.length&&!tool.surface?.length)o.tabs='WS';
+    }
+    if(Array.isArray(tool?.blocks))for(const block of tool.blocks){
+      if(block?.action==='open'&&block.args?.screen==='DIET'){
+        block.args.screen='WALK';block.label='Walk';
+      }
+    }
+  }
   Workshop.setup({
+    upgrade,
     name:host.name(),places:{home:'My tools'},metrics,read,apply,preview,
     connection:online=>{host.connected(online);document.getElementById('agent-connect').textContent=online?'Talk to agent':'Connect agent'},
-    actions:{open:{label:'Show a Health screen',args:{screen:['WALK','DIET','SLEEP','settings','history']},
+    actions:{open:{label:'Show a Health screen',args:{screen:['WALK','SLEEP','settings','history']},
       run:({screen})=>host.navigate(screen)}},
     options:{background:'color',accent:'color',stepsColor:'color',stepsSize:{min:28,max:76},
       historyFirst:[false,true],showQuote:[true,false],showPhoto:[true,false],showDistance:[true,false],
-      tabs:['WDS','WSD','DWS','DSW','SWD','SDW'],startTab:['WALK','DIET','SLEEP'],ui:'controls'},
+      tabs:['WS','SW'],startTab:['WALK','SLEEP'],ui:'controls'},
     check:{controls:checkUI},
     merge:(all,next)=>{const controls=[...(all.ui||[]),...(next.ui||[])];Object.assign(all,next);if(controls.length)all.ui=controls},
-    guide:'This is a local health dashboard. Only names and descriptions of variables are provided. Never ask for personal readings or diagnose, advise treatment, change medical records, tracking, system permissions, or the actual step goal. A separate local goal input is OK. Widget data is user-managed. History opens today’s chart. tabs is order of Walk, Diet and Sleep. startTab applies at next cold start. '+
+    guide:'This is a local health dashboard. Only names and descriptions of variables are provided. Never ask for personal readings or diagnose, advise treatment, change medical records, tracking, system permissions, or the actual step goal. A separate local goal input is OK. Widget data is user-managed. History opens today’s chart. tabs is the order of Walk and Sleep. startTab applies at next cold start. '+
       "For existing controls use options.ui (controls) as an array of 1–32 rules. Valid targets "+targets.join(', ')+
       '. Each rule needs target and at least one edit. Optional when always/connected/disconnected. Allowed properties title and subtitle (1–48 characters), size integer 11–28, subtitleSize 10–20, radius 0–32, font serif/monospace/sans-serif, color, subtitleColor and background #RRGGBB. Existing buttons retain behavior.',
 

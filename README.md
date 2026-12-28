@@ -52,7 +52,7 @@ Daily averages use recorded days only. Goal comparisons use the current target.
 **Pause** stops the local counter until **Resume**, including across reboots.
 A home screen widget shows today’s phone count and progress.
 
-**Big Dark Terror** keeps the original sleep detector and full session list.
+**Sleep** opens Big Dark Terror, the sleep detector and full session list.
 Enable automatic sleep detection on a phone with Google Play services. Open
 **Sleep chart** for zoomable sleep history, or **Overlay** for one day or
 seven aligned days. Purple marks estimated sleep, green marks minutes with
@@ -60,7 +60,17 @@ steps, and gray means neither signal was recorded. Gray cannot distinguish
 inactivity from a phone that was left behind. Sleep estimates can be
 incomplete and usually arrive after waking. Overlapping estimates count once,
 split at local midnight. The chart shows both hours when clocks turn back.
-The app no longer discards sessions after the first 90. Diet is unchanged.
+The app no longer discards sessions after the first 90.
+
+## Ancestral on Android
+
+The managed Ancestral app can ask the managed YHWH Health app to share
+today’s phone steps and estimated minutes asleep. Review the numbers in
+YHWH Health and tap **Share once** or **Cancel**. Each request needs a new
+confirmation. The result contains the local date, recorded totals and a
+flag for incomplete sleep estimates. It excludes Health Connect readings,
+session timestamps, other days and personal notes. Neither app needs a
+server for this handoff. Unavailable totals are omitted.
 
 ## Data and alerts
 
@@ -86,7 +96,7 @@ Choose **Walk → Import / export** to back up local steps and sleep to a
 private JSON file, or inspect and merge one. Repeating an import keeps the
 larger count in each overlapping minute and preserves each daily total as a
 minimum. Sleep sessions are keyed by their end time. Restoring one does not
-enable tracking. Backups omit Diet, permissions, settings, and Health Connect.
+enable tracking. Backups omit permissions, settings and Health Connect.
 
 The format is `yhwh-health/1`. Each entry in `steps` has a local ISO `date`,
 a `total` and a `minutes` array of triples containing Unix minutes, step

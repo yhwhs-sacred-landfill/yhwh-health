@@ -34,7 +34,7 @@ public final class HealthWorkshop {
         prefs(c).edit().putBoolean("connected", connected).apply();
     }
     public static boolean destination(String screen) {
-        return one(screen,"WALK","DIET","SLEEP","settings","history");
+        return one(screen,"WALK","SLEEP","settings","history");
     }
     private static boolean one(Object value, String... choices) {
         for (String s:choices) if (s.equals(value)) return true;
@@ -49,7 +49,7 @@ public final class HealthWorkshop {
             !s.matches("(?s).*[\\p{Cntrl}\\u202a-\\u202e\\u2066-\\u2069].*");
     }
     private static boolean validControl(JSONObject rule) throws JSONException {
-        if (!one(rule.opt("target"), "agent","tools","walk","diet","sleep","title","settings","history")) return false;
+        if (!one(rule.opt("target"), "agent","tools","walk","sleep","title","settings","history")) return false;
         boolean changed=false;
         for (Iterator<String> keys=rule.keys();keys.hasNext();) {
             String k=keys.next(); Object value=rule.get(k);
@@ -84,8 +84,8 @@ public final class HealthWorkshop {
                     case "showPhoto","showQuote","showDistance","historyFirst" -> value instanceof Boolean;
                     case "accent","background","stepsColor" -> color(value);
                     case "stepsSize" -> range(value,28,76);
-                    case "startTab" -> one(value,"WALK","DIET","SLEEP");
-                    case "tabs" -> one(value,"WDS","WSD","DWS","DSW","SWD","SDW");
+                    case "startTab" -> one(value,"WALK","SLEEP");
+                    case "tabs" -> one(value,"WS","SW");
                     default -> false;
                 };
                 if (!valid) return false;
@@ -163,24 +163,22 @@ public final class HealthWorkshop {
         LinearLayout page=a.findViewById(R.id.page);
         place(page,a.findViewById(R.id.step_history),config.optBoolean("historyFirst")?2:3);
         LinearLayout nav=a.findViewById(R.id.health_navigation);
-        String order=config.optString("tabs","WDS");
-        for(int i=0;i<3;i++) place(nav,a.findViewById(switch(order.charAt(i)) {
-            case 'D' -> R.id.diet_tab; case 'S' -> R.id.sleep_tab; default -> R.id.walk_tab;
-        }),i);
+        // Respect the relative positions from older three-tab layouts.
+        boolean sleepFirst = "SW".equals(config.optString("tabs","WS").replace("D",""));
+        place(nav,a.findViewById(sleepFirst ? R.id.sleep_tab : R.id.walk_tab),0);
         style(R.id.health_agent,"agent",connected?"Talk to agent":a.getString(R.string.health_agent),15,true);
         style(R.id.health_tools,"tools",a.getString(R.string.health_tools),14,false);
         style(R.id.health_title,"title",a.getString(R.string.app_name),22,false);
         style(R.id.open_walk_settings,"settings",a.getString(R.string.walk_settings),14,false);
         style(R.id.open_step_history,"history",a.getString(R.string.view_step_history),14,false);
         style(R.id.walk_tab,"walk",a.getString(R.string.walk_tab),14,false);
-        style(R.id.diet_tab,"diet",a.getString(R.string.diet_tab),14,false);
         style(R.id.sleep_tab,"sleep",a.getString(R.string.sleep_tab_label),14,false);
     }
     private void place(LinearLayout parent,View child,int index) {
         if(parent.indexOfChild(child)!=index){ parent.removeView(child);parent.addView(child,index); }
     }
     void tintTab(Button button, boolean selected) {
-        JSONObject r=rule(button.getId()==R.id.walk_tab?"walk":button.getId()==R.id.sleep_tab?"sleep":"diet");
+        JSONObject r=rule(button.getId()==R.id.walk_tab?"walk":"sleep");
         int fg=selected?a.getColor(R.color.background):tint(r,"color",a.getColor(R.color.muted));
         paint(button,r,fg,selected,false);
     }

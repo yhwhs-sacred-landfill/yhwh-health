@@ -41,17 +41,15 @@ public final class MainActivity extends Activity {
     };
     private final BroadcastReceiver dateChanges = new BroadcastReceiver() {
         @Override public void onReceive(Context context, Intent intent) {
-            if (selectedTab == Tab.DIET) diet.refresh();
             if (selectedTab == Tab.SLEEP) sleep.refresh();
             render();
         }
     };
 
     private static final String SELECTED_TAB = "selected_tab";
-    private enum Tab { WALK, DIET, SLEEP }
+    private enum Tab { WALK, SLEEP }
 
     private BackupPicker backups;
-    private DietPanel diet;
     private SleepPanel sleep;
     private Tab selectedTab;
     private static final int WORKSHOP = 317;
@@ -76,17 +74,16 @@ public final class MainActivity extends Activity {
         setContentView(R.layout.health_tabs);
         backups = getLastNonConfigurationInstance() instanceof BackupPicker prior
                 ? prior : new BackupPicker(this);
-        diet = new DietPanel(this);
-        ((FrameLayout) findViewById(R.id.diet_host)).addView(diet, new FrameLayout.LayoutParams(-1, -1));
         sleep = new SleepPanel(this);
         ((FrameLayout) findViewById(R.id.sleep_host)).addView(sleep, new FrameLayout.LayoutParams(-1, -1));
         findViewById(R.id.walk_tab).setOnClickListener(view -> showTab(Tab.WALK));
-        findViewById(R.id.diet_tab).setOnClickListener(view -> showTab(Tab.DIET));
         findViewById(R.id.sleep_tab).setOnClickListener(view -> showTab(Tab.SLEEP));
         workshop = new HealthWorkshop(this);
         findViewById(R.id.health_agent).setOnClickListener(v -> openWorkshop(false));
         findViewById(R.id.health_tools).setOnClickListener(v -> openWorkshop(true));
-        showTab(state == null ? Tab.valueOf(workshop.initialTab()) : Tab.valueOf(state.getString(SELECTED_TAB, Tab.WALK.name())));
+        // Saved instances and custom launch screens can name a retired tab.
+        String start = state == null ? workshop.initialTab() : state.getString(SELECTED_TAB);
+        showTab(Tab.SLEEP.name().equals(start) ? Tab.SLEEP : Tab.WALK);
 
         today = findViewById(R.id.walk_today_title);
         distance = findViewById(R.id.distance);
@@ -154,12 +151,9 @@ public final class MainActivity extends Activity {
     private void showTab(Tab tab) {
         selectedTab = tab;
         findViewById(R.id.viewport).setVisibility(tab == Tab.WALK ? View.VISIBLE : View.GONE);
-        findViewById(R.id.diet_host).setVisibility(tab == Tab.DIET ? View.VISIBLE : View.GONE);
         findViewById(R.id.sleep_host).setVisibility(tab == Tab.SLEEP ? View.VISIBLE : View.GONE);
         selectTab(findViewById(R.id.walk_tab), tab == Tab.WALK);
-        selectTab(findViewById(R.id.diet_tab), tab == Tab.DIET);
         selectTab(findViewById(R.id.sleep_tab), tab == Tab.SLEEP);
-        if (tab == Tab.DIET) diet.refresh();
         if (tab == Tab.SLEEP) sleep.refresh();
     }
 
@@ -227,7 +221,6 @@ public final class MainActivity extends Activity {
         workshop.refresh();
         showTab(selectedTab);
         backups.attach(this, () -> {
-            diet.refresh();
             sleep.refresh();
             render();
         });

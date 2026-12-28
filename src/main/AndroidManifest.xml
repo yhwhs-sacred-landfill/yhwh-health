@@ -21,6 +21,7 @@
             <category android:name="android.intent.category.LAUNCHER" />
         </intent>
         <package android:name="com.thedynamiclinker.yhwh.health" />
+        <package android:name="org.rootenterprise.ancestral" />
     </queries>
         <uses-permission android:name="android.permission.CAMERA" />
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
@@ -73,6 +74,8 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+        <activity android:name=".ShareTodayActivity" android:exported="true"
+            android:excludeFromRecents="true" android:taskAffinity="" android:allowTaskReparenting="false" />
         <activity android:name=".HistoryActivity" android:exported="false" />
         <activity android:name=".StepPrivacyActivity" android:exported="true"
             android:permission="android.permission.START_VIEW_PERMISSION_USAGE">

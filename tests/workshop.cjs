@@ -57,7 +57,10 @@ const root=path.resolve(__dirname,'../src/main/assets/agent');
     assert.equal(await p.inputValue('.ws-note textarea'),'private fixture');
     await click('#agent-connect');
     await p.evaluate(()=>{window.limit=true;window.reply={title:'Night',place:'home',options:{ui:[{target:'agent',title:'My agent',when:'connected'}]}}});
-    await p.fill('#ws-ask','Rename the connected agent button');await click('#ws-send');await p.waitForSelector('#ws-retry');
+    await p.fill('#ws-ask','Rename the connected agent button');await click('#ws-send');
+    // The credit controls live inside the collapsed account details.
+    if(!await p.evaluate(()=>document.querySelector('#ws-account-box').open))await click('#ws-account-name');
+    await p.waitForSelector('#ws-retry');
     const payload=await p.evaluate(()=>calls.find(c=>c.type==='extend'));
     assert(payload.instructions.length<32000);
     assert(!/7841|9876|15346|private fixture|745/.test(JSON.stringify(payload)));
@@ -72,6 +75,21 @@ const root=path.resolve(__dirname,'../src/main/assets/agent');
       await click('#ws-check');assert.equal(await p.isVisible('#ws-install'),false);
     }
     assert.equal(await p.evaluate(()=>document.body.scrollWidth<=innerWidth),true);
+    // A retired default and a three-tab layout must not strand the rest
+    // of an installed set, its private values, or an imported backup.
+    await p.evaluate(()=>{
+      const key='workshop.v1.YHWH Health',bundle=JSON.parse(localStorage[key]);
+      bundle.items.push({id:'a'.repeat(32),enabled:true,states:{},tool:{title:'Prior version',place:'home',
+        options:{startTab:'DIET',tabs:'DSW',ui:[{target:'diet',title:'My food'},{target:'walk',title:'My walk'}]},
+        blocks:[{type:'button',label:'Diet',action:'open',args:{screen:'DIET'}}]}});
+      localStorage[key]=JSON.stringify(bundle);
+    });
+    await p.reload();
+    const revived=await p.evaluate(()=>JSON.parse(localStorage.style));
+    assert.equal(revived.startTab,'WALK');
+    assert.equal(revived.tabs,'SW');
+    assert.equal(revived.ui.at(-1).title,'My walk');
+    assert.equal(revived.ui.some(r=>r.target==='diet'),false);
     assert.deepEqual(errors,[]);
     console.log('PASS dashboard, navigation, control installation, readback, undo, restart, mini-program, invalid changes, privacy and explicit credit recovery.');
   }finally{await browser.close()}

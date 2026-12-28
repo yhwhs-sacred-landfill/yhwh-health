@@ -1074,6 +1074,7 @@ function decode(raw){
     fields(i,'id enabled tool states');
     check(typeof i.id==='string'&&/^[a-f0-9]{32}$/.test(i.id)&&!seen.has(i.id)&&typeof i.enabled==='boolean'&&object(i.states),'Invalid or repeated snippet.');
     seen.add(i.id);
+    cfg.upgrade?.(i.tool);
     const tool=validate(i.tool),states={};
     for(const [k,v] of Object.entries(i.states)){
       check(k.startsWith('@')&&k.length<260&&object(v),'Unrecognized saved value.');

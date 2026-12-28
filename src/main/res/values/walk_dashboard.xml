@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="walk_tab">Walk</string>
     <string name="walk_today">Steps today</string>
     <string name="walk_today_paused">Steps today · Paused</string>
     <string name="walk_summary_distance">Estimated %1$s %2$s</string>

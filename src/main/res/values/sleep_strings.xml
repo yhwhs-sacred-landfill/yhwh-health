@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="sleep_title">Sleep</string>
-    <string name="sleep_character_quote">Get up. We\'ve got a team to build abe don\'t be lazy the night time is the right time.</string>
+    <string name="sleep_tab_label">Sleep</string>
+    <string name="sleep_title">Big Dark Terror</string>
+    <string name="sleep_character_quote">And as Abraham fell asleep, a big dark terror descended upon him.</string>
     <string name="sleep_latest">Latest sleep estimate</string>
     <string name="sleep_no_estimate">No estimate yet</string>
     <string name="sleep_wait_for_wake">Estimates appear after you wake up, when your phone detects sleep.</string>
