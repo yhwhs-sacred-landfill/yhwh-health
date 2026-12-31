@@ -1,5 +1,6 @@
 package app.optagent;
 
+import com.thedynamiclinker.yhwh.health.BuildConfig;
 import com.thedynamiclinker.yhwh.health.HealthWorkshop;
 import android.annotation.SuppressLint;
 import android.app.Activity;
@@ -19,7 +20,7 @@ import android.window.OnBackInvokedDispatcher;
  * SettingsAdapter implements a small allowlist specific to the containing app. */
 public final class AgentActivity extends Activity {
     static final String APP_NAME = "YHWH Health";
-    static final String APP_VERSION = "2.3.5";
+    static final String APP_VERSION = BuildConfig.VERSION_NAME;
     static final String RETURN_SCHEME = "yhwh-health-agent";
     private WebView web;
     private org.yhwh.runtime.NativeCapabilities capabilities;
