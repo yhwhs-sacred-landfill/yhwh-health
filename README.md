@@ -129,12 +129,12 @@ to remove the host command and its APK.
 The build clones the El source into `src/yhwh-el` for its brand image
 and copy. Set `EL_SOURCE` to use an existing checkout.
 
-Run `make apk-publish` (or `make publish-apk`) to build and publish the debug
-APK to the YHWH Android download page. Authenticate Wrangler to the site's
-Cloudflare account first. The target uses sibling `yhwh` and `the-third-mountain`
-checkouts or clones them into `src/`. Set `APK_PUBLISHER_SOURCE` to use another
-`yhwh` checkout. Publish with the same Android debug signing key so
-existing dogfood installs can update in place.
+Push a higher managed Android version to `master`. GitHub builds it and
+the site publisher signs it with the existing hosted identity. To retry
+from a phone or laptop, open [Update apps](https://github.com/thedynamiclinker/thedynamiclinker.com/actions/workflows/update-apps.yml), choose **Run workflow**
+on **master**, and select **Health Original**. The optional `make apk-publish`
+and `make publish-apk` shortcuts queue the same action with GitHub CLI.
+Local debug APKs stay on development devices.
 
 ## Backdrop
 
